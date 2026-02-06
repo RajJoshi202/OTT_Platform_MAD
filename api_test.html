@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>TMDB API Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #0F0F0F;
+            color: white;
+            padding: 20px;
+        }
+        .movie {
+            display: inline-block;
+            margin: 10px;
+            text-align: center;
+        }
+        .movie img {
+            width: 150px;
+            border-radius: 8px;
+        }
+        #status {
+            padding: 20px;
+            background: #1A1A1A;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <h1>🎬 TMDB API Test</h1>
+    <div id="status">Loading movies...</div>
+    <div id="movies"></div>
+
+    <script>
+        const API_KEY = '8265bd1679663a7ea12ac168da84d2e8';
+        const API_URL = `https://api.themoviedb.org/3/trending/movie/week?api_key=${API_KEY}`;
+        const IMAGE_BASE = 'https://image.tmdb.org/t/p/w500';
+
+        fetch(API_URL)
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                return response.json();
+            })
+            .then(data => {
+                document.getElementById('status').innerHTML = 
+                    `✅ API Working! Found ${data.results.length} movies`;
+                
+                const moviesDiv = document.getElementById('movies');
+                data.results.slice(0, 10).forEach(movie => {
+                    const movieDiv = document.createElement('div');
+                    movieDiv.className = 'movie';
+                    movieDiv.innerHTML = `
+                        <img src="${IMAGE_BASE}${movie.poster_path}" alt="${movie.title}">
+                        <p>${movie.title}</p>
+                        <p>⭐ ${movie.vote_average.toFixed(1)}</p>
+                    `;
+                    moviesDiv.appendChild(movieDiv);
+                });
+            })
+            .catch(error => {
+                document.getElementById('status').innerHTML = 
+                    `❌ Error: ${error.message}<br><br>
+                    This might be a CORS issue. The API key is working, but the browser is blocking the request.`;
+            });
+    </script>
+</body>
+</html>
